@@ -42,10 +42,10 @@ class CodeGuardianPanel(private val project: Project) : JPanel(BorderLayout()) {
         val titlePanel = JPanel(FlowLayout(FlowLayout.LEFT, 6, 0))
         titlePanel.isOpaque = false
 
-        val iconLabel = JBLabel("🛡️")
+        val iconLabel = JBLabel("")   // icon comes from plugin.xml registration
         iconLabel.font = iconLabel.font.deriveFont(16f)
 
-        val titleLabel = JBLabel("Code Guardian")
+        val titleLabel = JBLabel("1°")
         titleLabel.font = titleLabel.font.deriveFont(Font.BOLD, 14f)
 
         val subtitleLabel = JBLabel("  Staged Files Analyser")

@@ -1,7 +1,7 @@
-# Leak Inspector — Android Studio Plugin
+# 1° — Android Studio Plugin
 
-Analyses all staged Git files for Android memory leak patterns.
-Opens as a bottom tool window. One button. Results listed instantly.
+Analyses all staged Git files for Android code quality issues before you commit.
+Open the tool window, hit "Run Analysis", and see all issues listed instantly.
 
 ## What it detects
 
