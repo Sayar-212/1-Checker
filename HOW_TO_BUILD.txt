@@ -41,8 +41,11 @@ Check your JDK version:
 If version is 17 or 21, run:
    .\gradlew.bat buildPlugin
 
-If you get SSL/certificate errors, you are likely on a restricted network.
-Use Option 1 (IntelliJ IDEA) instead — it handles certificates automatically.
+If you get SSL/certificate errors, run this in PowerShell:
+
+   Add-Content -Path "C:\Users\sbasu5\Downloads\1-Checker-main\gradle.properties" -Value "systemProp.javax.net.ssl.trustStore=NUL`nsystemProp.https.protocols=TLSv1.2,TLSv1.3"
+
+   Then run .\gradlew.bat buildPlugin again.
 
 
 WHAT THE PLUGIN CHECKS
