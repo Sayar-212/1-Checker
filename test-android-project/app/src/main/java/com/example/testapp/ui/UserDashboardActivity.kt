@@ -1,4 +1,4 @@
-package com.example.app.ui
+package com.example.testapp.ui
 
 import android.content.Context
 import android.os.Bundle
@@ -8,9 +8,9 @@ import android.util.Log
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
-import com.example.app.data.repository.UserRepositoryImpl        // ❌ UI importing data layer directly
-import com.example.app.data.remote.ApiService                   // ❌ UI importing API service
-import kotlinx.coroutines.GlobalScope                           // ❌ bad import
+import com.example.testapp.data.repository.UserRepositoryImpl        // ❌ UI importing data layer directly
+import com.example.testapp.data.remote.ApiService                   // ❌ UI importing API service
+import kotlinx.coroutines.GlobalScope                               // ❌ bad import
 import kotlinx.coroutines.launch
 import retrofit2.Retrofit
 
@@ -22,19 +22,19 @@ class UserDashboardActivity : AppCompatActivity() {
 
     // 😬 storing context statically — this is fine right? (spoiler: no)
     companion object {
-        var appContext: Context? = null         // ❌ static Context
-        var currentActivity: UserDashboardActivity? = null  // ❌ static Activity reference
+        var appContext: Context? = null                              // ❌ static Context
+        var currentActivity: UserDashboardActivity? = null          // ❌ static Activity reference
         const val TAG = "UserDashboard"
     }
 
     // 🔧 direct instantiation instead of injection
-    private val userRepository = UserRepositoryImpl()   // ❌ should be injected
+    private val userRepository = UserRepositoryImpl()               // ❌ should be injected
 
     // 💀 handler as inner class — classic leak
-    inner class MyUpdateHandler : Handler(Looper.getMainLooper()) {  // ❌ inner Handler
+    inner class MyUpdateHandler : Handler(Looper.getMainLooper()) { // ❌ inner Handler
         override fun handleMessage(msg: android.os.Message) {
             // 🔄 update UI
-            Log.d(TAG, "Handling message: ${msg.what}")  // ❌ raw Log in production code
+            Log.d(TAG, "Handling message: ${msg.what}")             // ❌ raw Log in production code
         }
     }
 
@@ -47,14 +47,13 @@ class UserDashboardActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_dashboard)
 
         // 😅 setting static refs
         appContext = applicationContext
-        currentActivity = this                              // ❌ leak
+        currentActivity = this                                      // ❌ leak
 
-        tvUsername = findViewById(R.id.tv_username)
-        tvScore = findViewById(R.id.tv_score)
+        tvUsername = TextView(this)
+        tvScore = TextView(this)
 
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as android.hardware.SensorManager
 
@@ -67,7 +66,7 @@ class UserDashboardActivity : AppCompatActivity() {
         super.onStart()
         // 📡 registering sensor listener
         val accelerometer = sensorManager.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)
-        sensorManager.registerListener(                     // ❌ no matching unregisterListener
+        sensorManager.registerListener(                             // ❌ no matching unregisterListener
             object : android.hardware.SensorEventListener {
                 override fun onSensorChanged(event: android.hardware.SensorEvent?) {
                     Log.v(TAG, "Sensor changed: ${event?.values?.get(0)}")  // ❌ Log.v
@@ -81,12 +80,12 @@ class UserDashboardActivity : AppCompatActivity() {
 
     // 🔄 this polls every 5 seconds — using GlobalScope, oops
     private fun startPolling() {
-        GlobalScope.launch {                                // ❌ GlobalScope in Activity
+        GlobalScope.launch {                                        // ❌ GlobalScope in Activity
             try {
                 val users = userRepository.getUsers()
                 // update UI
-            } catch (e: Exception) {                        // ❌ catching generic Exception
-                Log.e(TAG, "Failed to load: ${e.message}") // ❌ raw Log
+            } catch (e: Exception) {                               // ❌ catching generic Exception
+                Log.e(TAG, "Failed to load: ${e.message}")        // ❌ raw Log
             }
         }
 
@@ -128,21 +127,21 @@ class UserDashboardActivity : AppCompatActivity() {
 
     private fun loadUserData() {
         // 🌐 direct Retrofit usage in Activity — wrong layer
-        val retrofit = Retrofit.Builder()                   // ❌ infrastructure in UI
+        val retrofit = Retrofit.Builder()                           // ❌ infrastructure in UI
             .baseUrl("https://api.example.com/")
             .build()
 
         // 📝 hardcoded string shown to user
-        tvUsername.setText("Welcome back!")                 // ❌ hardcoded user-visible string
-        tvScore.setText("Your score: 1500 pts")            // ❌ hardcoded
+        tvUsername.setText("Welcome back!")                        // ❌ hardcoded user-visible string
+        tvScore.setText("Your score: 1500 pts")                   // ❌ hardcoded
 
-        Log.i(TAG, "User data loaded")                     // ❌ Log.i
+        Log.i(TAG, "User data loaded")                            // ❌ Log.i
     }
 
     private fun refreshDashboard() {
         // 💥 force unwrap — crash waiting to happen
-        val name = intent.getStringExtra("USER_NAME")!!    // ❌ force unwrap
-        val id   = intent.getStringExtra("USER_ID")!!      // ❌ force unwrap
+        val name = intent.getStringExtra("USER_NAME")!!           // ❌ force unwrap
+        val id   = intent.getStringExtra("USER_ID")!!             // ❌ force unwrap
         tvUsername.text = "Hello $name (#$id)"
     }
 

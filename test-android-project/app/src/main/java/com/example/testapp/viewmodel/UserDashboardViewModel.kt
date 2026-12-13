@@ -1,12 +1,12 @@
-package com.example.app.viewmodel
+package com.example.testapp.viewmodel
 
 import android.content.Context
 import android.util.Log
-import android.widget.TextView                              // ❌ ViewModel importing View
+import android.widget.TextView                                      // ❌ ViewModel importing View
 import androidx.lifecycle.ViewModel
-import com.example.app.data.repository.UserRepositoryImpl  // ❌ direct instantiation
+import com.example.testapp.data.repository.UserRepositoryImpl      // ❌ direct instantiation
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope                      // ❌ GlobalScope
+import kotlinx.coroutines.GlobalScope                              // ❌ GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -19,8 +19,8 @@ import okhttp3.OkHttpClient
 // FIXME: context leak below needs fixing
 
 class UserDashboardViewModel(
-    val context: Context,                                   // ❌ Context in ViewModel constructor
-    val activity: androidx.appcompat.app.AppCompatActivity  // ❌ Activity in ViewModel
+    val context: Context,                                           // ❌ Context in ViewModel constructor
+    val activity: androidx.appcompat.app.AppCompatActivity          // ❌ Activity in ViewModel
 ) : ViewModel() {
 
     // 😬 mutable state not marked private — anyone can emit into it
@@ -28,31 +28,31 @@ class UserDashboardViewModel(
     val uiState: StateFlow<DashboardUiState> = _uiState
 
     // 🔧 directly instantiating — should be injected
-    private val repository = UserRepositoryImpl()           // ❌ direct instantiation
+    private val repository = UserRepositoryImpl()                   // ❌ direct instantiation
 
     // 🏗️ building Retrofit inside ViewModel — wrong layer
-    private val retrofit = Retrofit.Builder()               // ❌ infra in ViewModel
+    private val retrofit = Retrofit.Builder()                       // ❌ infra in ViewModel
         .baseUrl("https://api.example.com/")
         .build()
 
-    private val okHttp = OkHttpClient.Builder().build()     // ❌ OkHttpClient in ViewModel
+    private val okHttp = OkHttpClient.Builder().build()             // ❌ OkHttpClient in ViewModel
 
     fun loadUsers() {
         // ⚡ GlobalScope — not tied to ViewModel lifecycle
-        GlobalScope.launch {                                // ❌ should be viewModelScope
+        GlobalScope.launch {                                        // ❌ should be viewModelScope
             try {
                 val users = repository.getUsers()
                 _uiState.value = DashboardUiState.Success(users)
-            } catch (e: Exception) {                        // ❌ generic Exception
-                Log.e("VM", "Error: ${e.message}")         // ❌ raw Log
+            } catch (e: Exception) {                               // ❌ generic Exception
+                Log.e("VM", "Error: ${e.message}")                 // ❌ raw Log
             }
         }
     }
 
-    fun updateLabel(textView: TextView, text: String) {    // ❌ View param in ViewModel function
+    fun updateLabel(textView: TextView, text: String) {            // ❌ View param in ViewModel
         // 🖼️ directly manipulating view from ViewModel
         textView.text = text
-        Log.d("VM", "Label updated to: $text")            // ❌ raw Log
+        Log.d("VM", "Label updated to: $text")                    // ❌ raw Log
     }
 
     fun processPayment(amount: Double): Double {
@@ -64,7 +64,7 @@ class UserDashboardViewModel(
     }
 
     suspend fun fetchWithWrongDispatcher() {
-        withContext(Dispatchers.Main) {                     // ❌ Main dispatcher in ViewModel
+        withContext(Dispatchers.Main) {                             // ❌ Main dispatcher in ViewModel
             val data = repository.getUsers()
             Log.i("VM", "Fetched ${data.size} users")
         }
