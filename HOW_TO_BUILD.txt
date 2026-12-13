@@ -41,11 +41,18 @@ Check your JDK version:
 If version is 17 or 21, run:
    .\gradlew.bat buildPlugin
 
-If you get SSL/certificate errors, run this in PowerShell:
+If you get SSL/certificate errors:
 
+   FIX 1 — Run this in PowerShell:
    Add-Content -Path "C:\Users\sbasu5\Downloads\1-Checker-main\gradle.properties" -Value "systemProp.javax.net.ssl.trustStore=NUL`nsystemProp.https.protocols=TLSv1.2,TLSv1.3"
-
    Then run .\gradlew.bat buildPlugin again.
+
+   FIX 2 — If using IntelliJ IDEA, open terminal inside IntelliJ and run:
+   Add-Content -Path "gradle.properties" -Value "`nsystemProp.javax.net.ssl.trustStore=NUL`nsystemProp.https.protocols=TLSv1.2,TLSv1.3"
+   Then click Sync again.
+
+   FIX 3 — If both above fail, your network is blocking JetBrains/Gradle servers.
+   Switch to mobile hotspot and click Sync again. This is the most reliable fix.
 
 
 WHAT THE PLUGIN CHECKS
