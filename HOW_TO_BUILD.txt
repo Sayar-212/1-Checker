@@ -1,0 +1,99 @@
+HOW TO BUILD AND INSTALL THE 1° PLUGIN
+======================================
+
+OPTION 1 — Using IntelliJ IDEA (Recommended)
+----------------------------------------------
+1. Download IntelliJ IDEA Community (free)
+   https://www.jetbrains.com/idea/download
+   Scroll down to Community Edition → Download → Install
+
+2. Open IntelliJ IDEA
+   File → Open → select this folder (1-Checker-main) → Trust Project
+   Wait for Gradle to sync (progress bar at bottom, ~10 min first time)
+
+3. Build the plugin
+   Right side → Gradle panel → expand:
+   1-Checker-main → Tasks → intellij → buildPlugin
+   Double-click buildPlugin → wait for BUILD SUCCESSFUL
+
+4. Find the ZIP
+   This folder → build → distributions → leak-inspector-plugin-1.0.0.zip
+
+5. Install in Android Studio
+   Open Android Studio
+   File → Settings → Plugins → gear icon ⚙ → Install Plugin from Disk
+   Select the .zip file → OK → Restart IDE
+
+6. Use it
+   Open any Android project
+   Open terminal inside Android Studio
+   Run: git add <your file>
+   Click the "1°" tab at the bottom → click ▶ Run Analysis
+
+
+OPTION 2 — Using Command Line (needs JDK 17 or 21)
+----------------------------------------------------
+NOTE: JDK 25 does NOT work. Only JDK 17 or 21.
+
+Check your JDK version:
+   java -version
+
+If version is 17 or 21, run:
+   .\gradlew.bat buildPlugin
+
+If you get SSL/certificate errors, you are likely on a restricted network.
+Use Option 1 (IntelliJ IDEA) instead — it handles certificates automatically.
+
+
+WHAT THE PLUGIN CHECKS
+------------------------
+🧠 Memory Leaks
+   - Static Context / View references
+   - Handler as inner class
+   - Context / Activity stored in ViewModel
+   - Listeners registered but never unregistered
+
+🏗️ MVVM Violations
+   - ViewModel importing UI / View classes
+   - Domain layer importing Android framework
+   - UI layer directly importing Repository / DAO
+
+📐 Clean Architecture
+   - Direct instantiation of injectable dependencies
+   - ViewModel accessing database / network directly
+   - Business logic sitting inside Activity / Fragment
+   - UseCase doing more than one thing
+
+✅ Best Practices
+   - MutableStateFlow / LiveData not marked private
+   - Catching generic Exception
+   - Empty catch blocks
+   - Hardcoded user-visible strings
+   - Raw Log.d / Log.e calls
+   - TODO without a ticket number
+   - Force non-null assertion (!!)
+
+⚡ Coroutine Misuse
+   - GlobalScope in Activity / Fragment / ViewModel
+   - runBlocking on main thread
+   - launch without error handling
+   - Dispatchers.Main inside ViewModel
+   - Blocking call inside suspend function
+
+
+TEST SAMPLE FILES
+-----------------
+test-android-project/app/src/main/java/com/example/testapp/
+   ui/UserDashboardActivity.kt       — intentionally bad Activity
+   viewmodel/UserDashboardViewModel.kt — intentionally bad ViewModel
+
+Stage these files and run the plugin to see all detections in action:
+   cd test-android-project
+   git init
+   git add app/src/main/java/com/example/testapp/ui/UserDashboardActivity.kt
+   git add app/src/main/java/com/example/testapp/viewmodel/UserDashboardViewModel.kt
+
+
+QUESTIONS / ISSUES
+------------------
+GitHub: https://github.com/Sayar-212/1-Checker
