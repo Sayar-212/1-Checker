@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <circle cx="8" cy="8" r="7" fill="none" stroke="#E05C5C" stroke-width="1.5"/>
+  <text x="8" y="12" font-size="10" text-anchor="middle" fill="#E05C5C" font-family="monospace" font-weight="bold">!</text>
+</svg>

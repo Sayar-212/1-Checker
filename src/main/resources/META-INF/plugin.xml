@@ -1,0 +1,27 @@
+<idea-plugin>
+    <id>com.leakinspector.code-guardian</id>
+    <name>Code Guardian</name>
+    <vendor email="dev@codeguardian.dev" url="https://github.com/codeguardian">CodeGuardian</vendor>
+    <description><![CDATA[
+        Analyses all staged Git files for Android code quality issues before you commit.<br/><br/>
+        Checks for:<br/>
+        🧠 Memory leaks (static context, Handler inner class, ViewModel context, listener leaks)<br/>
+        🏗️ MVVM layer boundary violations (ViewModel importing UI, Domain importing Android)<br/>
+        📐 Clean Architecture violations (direct instantiation, business logic in UI, bloated UseCases)<br/>
+        ✅ Best practices (exposed mutable state, force unwrap, broad exceptions, TODOs without tickets)<br/>
+        ⚡ Coroutine misuse (GlobalScope, runBlocking on main, unhandled exceptions)<br/><br/>
+        Open the <b>Code Guardian</b> tool window at the bottom → click <b>Run Analysis</b>.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>Git4Idea</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow
+            id="Code Guardian"
+            anchor="bottom"
+            factoryClass="com.leakinspector.ui.CodeGuardianWindowFactory"
+            icon="/icons/guardian.svg"
+            canCloseContents="false"/>
+    </extensions>
+</idea-plugin>
